@@ -176,6 +176,7 @@
       position: relative;
       transform-origin: center center;
       transform-style: preserve-3d;
+      transition: transform 0.12s ease-out;
     }
 
     /* Efeito de folhas empilhadas atrás do livro */
@@ -238,66 +239,70 @@
     /* Animações de virada de página */
     @keyframes pageTurnNextOut {
       0% {
-        transform: rotateY(0deg) translateX(0);
+        transform: rotateY(0deg);
         opacity: 1;
         box-shadow: 0 18px 42px rgba(17, 46, 31, 0.22);
       }
+      45% {
+        box-shadow: 24px 18px 38px rgba(17, 46, 31, 0.28);
+      }
       100% {
-        transform: rotateY(-58deg) translateX(-40px);
-        opacity: 0;
-        box-shadow: 30px 18px 50px rgba(0, 0, 0, 0.28);
+        transform: rotateY(-165deg) translateX(-8px);
+        opacity: 0.7;
+        box-shadow: 34px 18px 46px rgba(0, 0, 0, 0.24);
       }
     }
 
     @keyframes pageTurnNextIn {
       0% {
-        transform: translateX(18px) scale(0.985);
-        opacity: 0.45;
+        opacity: 0.92;
       }
       100% {
-        transform: translateX(0) scale(1);
         opacity: 1;
       }
     }
 
     @keyframes pageTurnPrevOut {
       0% {
-        transform: translateX(0) scale(1);
+        transform: rotateY(0deg);
         opacity: 1;
+        box-shadow: 0 18px 42px rgba(17, 46, 31, 0.22);
+      }
+      45% {
+        box-shadow: -24px 18px 38px rgba(17, 46, 31, 0.28);
       }
       100% {
-        transform: translateX(28px) scale(0.98);
-        opacity: 0;
+        transform: rotateY(165deg) translateX(8px);
+        opacity: 0.7;
+        box-shadow: -34px 18px 46px rgba(0, 0, 0, 0.24);
       }
     }
 
     @keyframes pageTurnPrevIn {
       0% {
-        transform: rotateY(-55deg) translateX(-38px);
-        opacity: 0;
+        opacity: 0.92;
       }
       100% {
-        transform: rotateY(0deg) translateX(0);
         opacity: 1;
       }
     }
 
     .turn-next-out {
       transform-origin: left center;
-      animation: pageTurnNextOut 0.44s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+      animation: pageTurnNextOut 0.72s cubic-bezier(0.42, 0, 0.2, 1) forwards;
     }
 
     .turn-next-in {
-      animation: pageTurnNextIn 0.44s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+      animation: pageTurnNextIn 0.72s ease-out forwards;
     }
 
     .turn-prev-out {
-      animation: pageTurnPrevOut 0.44s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+      transform-origin: right center;
+      animation: pageTurnPrevOut 0.72s cubic-bezier(0.42, 0, 0.2, 1) forwards;
     }
 
     .turn-prev-in {
-      transform-origin: left center;
-      animation: pageTurnPrevIn 0.44s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+      animation: pageTurnPrevIn 0.72s ease-out forwards;
     }
 
     /* Barra inferior discreta de instrução e atalho */
@@ -887,7 +892,6 @@
       .book-scaler {
         width: 100%;
         height: 100%;
-        transform: none !important;
       }
       .book-scaler::before,
       .book-scaler::after {
@@ -1894,7 +1898,7 @@
   </main>
 
   <div class="bottom-hint no-print">
-    <span>Use o <strong>scroll do mouse</strong>, as <strong>setas do teclado</strong> ou os botões laterais para virar as páginas do livro</span>
+    <span>Use o <strong>scroll</strong>, as <strong>setas do teclado</strong>, ou clique/arraste as bordas da página • <strong>Ctrl + scroll</strong> para zoom</span>
   </div>
 
   <script>
@@ -1912,19 +1916,36 @@
       const totalPages = pages.length;
       let currentPage = 1;
       let isTurning = false;
+      let fitScale = 1;
+      let pageZoom = 1;
 
       function fitBookToViewport() {
         if (!stage || !scaler) return;
         if (window.innerWidth <= 680) {
-          scaler.style.transform = "none";
+          fitScale = 1;
+          applyBookZoom();
           return;
         }
         const availW = stage.clientWidth - 124;
         const availH = stage.clientHeight - 24;
         const pageW = scaler.offsetWidth || 794;
         const pageH = scaler.offsetHeight || 1123;
-        const scale = Math.max(0.45, Math.min(availW / pageW, availH / pageH, 1.08));
+        fitScale = Math.max(0.45, Math.min(availW / pageW, availH / pageH, 1));
+        applyBookZoom();
+      }
+
+      function applyBookZoom() {
+        if (!stage || !scaler) return;
+        const isMobile = window.innerWidth <= 680;
+        if (isMobile && pageZoom === 1) {
+          scaler.style.transform = "none";
+          stage.style.overflow = "";
+          return;
+        }
+        const scale = (isMobile ? 1 : fitScale) * pageZoom;
         scaler.style.transform = "scale(" + scale.toFixed(4) + ")";
+        scaler.style.transformOrigin = pageZoom > 1 ? "top left" : "center center";
+        stage.style.overflow = pageZoom > 1 ? "auto" : "";
       }
 
       window.addEventListener("resize", fitBookToViewport);
@@ -1998,7 +2019,7 @@
           clearAnimClasses(outEl);
           clearAnimClasses(inEl);
           isTurning = false;
-        }, 460);
+        }, 750);
       }
 
       document.addEventListener("click", (e) => {
@@ -2014,6 +2035,41 @@
       if (sidePrevBtn) sidePrevBtn.addEventListener("click", () => turnToPage(currentPage - 1, true));
       if (sideNextBtn) sideNextBtn.addEventListener("click", () => turnToPage(currentPage + 1, true));
 
+      let edgePress = null;
+      stage.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0 || e.target.closest("a, button, input, textarea, select")) return;
+        const activePage = pages[currentPage - 1];
+        if (!activePage) return;
+        const rect = activePage.getBoundingClientRect();
+        const edgeWidth = Math.min(64, Math.max(36, rect.width * 0.09));
+        const fromLeft = e.clientX - rect.left <= edgeWidth;
+        const fromRight = rect.right - e.clientX <= edgeWidth;
+        if (!fromLeft && !fromRight) return;
+
+        edgePress = {
+          pointerId: e.pointerId,
+          startX: e.clientX,
+          startY: e.clientY,
+          direction: fromRight ? 1 : -1,
+        };
+        stage.setPointerCapture(e.pointerId);
+      });
+
+      stage.addEventListener("pointerup", (e) => {
+        if (!edgePress || edgePress.pointerId !== e.pointerId) return;
+        const { startX, startY, direction } = edgePress;
+        edgePress = null;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (Math.abs(dy) > Math.abs(dx) * 1.25) return;
+        if (Math.abs(dx) > 12 && Math.sign(dx) !== -direction) return;
+        turnToPage(currentPage + direction, true);
+      });
+
+      stage.addEventListener("pointercancel", () => {
+        edgePress = null;
+      });
+
       let wheelLock = false;
       let wheelAcc = 0;
       let wheelResetTimer = null;
@@ -2021,7 +2077,14 @@
       window.addEventListener(
         "wheel",
         (e) => {
-          if (e.ctrlKey || e.metaKey) return;
+          if (e.ctrlKey || e.metaKey) {
+            e.preventDefault();
+            pageZoom = Math.max(0.6, Math.min(2.4, pageZoom * Math.exp(-e.deltaY * 0.001)));
+            applyBookZoom();
+            return;
+          }
+
+          if (pageZoom > 1) return;
 
           if (window.innerWidth <= 680) {
             const activeEl = pages[currentPage - 1];
@@ -2051,7 +2114,7 @@
             setTimeout(() => {
               wheelLock = false;
               wheelAcc = 0;
-            }, 520);
+            }, 800);
           }
         },
         { passive: false }
