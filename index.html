@@ -1,0 +1,2164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Conexão Verde — E-book Educativo (Livro Interativo A4)</title>
+  <meta name="description" content="E-book educativo interativo em formato livro A4 sobre tecnologia, impacto ambiental das telas, lixo eletrônico e oficina criativa de sucata." />
+  <meta property="og:title" content="Conexão Verde: Tecnologia, Telas e Lixo Eletrônico" />
+  <meta property="og:description" content="Guia educativo interativo sobre cidadania digital, sustentabilidade ambiental e oficina maker com sucata eletrônica." />
+  <meta property="og:type" content="book" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231b7a4e'/%3E%3Cpath d='M20 38c0-11 9-19 22-19 0 12-8 22-19 22-1 0-2-.3-3-.8z' fill='%23a7f3d0'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --desk-bg: #cfd9d2;
+      --paper-bg: #ffffff;
+      --bg-soft: #eaf3ea;
+      --bg-accent-soft: #e6f4f7;
+      --bg-warn-soft: #fff4e5;
+      --bg-danger-soft: #fdecec;
+      --ink: #1b2a22;
+      --ink-muted: #4b5e53;
+      --primary: #1b7a4e;
+      --primary-dark: #115234;
+      --secondary: #0e7490;
+      --accent: #d97706;
+      --danger: #b91c1c;
+      --border: #d3dfd6;
+      --a4-width: 210mm;
+      --a4-height: 297mm;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at center, #e2ebe5 0%, var(--desk-bg) 100%);
+      color: var(--ink);
+      line-height: 1.54;
+      font-size: 14.5px;
+    }
+
+    /* Barra de progresso no topo */
+    .progress-bar-wrap {
+      width: 100%;
+      height: 4px;
+      background: #c2d0c6;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 120;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 8.33%;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      transition: width 0.35s ease;
+    }
+
+    /* Barra superior fixa */
+    .topbar {
+      position: fixed;
+      top: 4px;
+      left: 0;
+      right: 0;
+      height: 52px;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      font-size: 0.94rem;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .page-indicator {
+      background: var(--bg-soft);
+      color: var(--primary-dark);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-dark);
+      border-color: var(--primary-dark);
+      color: #ffffff;
+    }
+
+    /* Palco do livro centralizado na tela */
+    .book-stage {
+      position: fixed;
+      top: 56px;
+      left: 0;
+      right: 0;
+      bottom: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 2200px;
+      overflow: hidden;
+    }
+
+    .book-scaler {
+      width: var(--a4-width);
+      height: var(--a4-height);
+      position: relative;
+      transform-origin: center center;
+      transform-style: preserve-3d;
+    }
+
+    /* Efeito de folhas empilhadas atrás do livro */
+    .book-scaler::before,
+    .book-scaler::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 3px;
+      background: #f5f7f5;
+      border: 1px solid #becbc2;
+      pointer-events: none;
+    }
+
+    .book-scaler::before {
+      transform: translate(6px, 6px);
+      z-index: 0;
+    }
+
+    .book-scaler::after {
+      transform: translate(3px, 3px);
+      z-index: 1;
+    }
+
+    /* Página A4 */
+    .a4-page {
+      position: absolute;
+      inset: 0;
+      width: var(--a4-width);
+      height: var(--a4-height);
+      background: var(--paper-bg);
+      box-shadow: 0 18px 42px rgba(17, 46, 31, 0.22), inset 10px 0 18px -12px rgba(0, 0, 0, 0.14);
+      border: 1px solid #bccac0;
+      border-radius: 2px 6px 6px 2px;
+      padding: 15mm 18mm 13mm;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 2;
+      backface-visibility: hidden;
+      overflow: hidden;
+    }
+
+    .a4-page.is-active {
+      display: flex;
+      z-index: 5;
+    }
+
+    .a4-page.is-exiting {
+      display: flex;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .a4-page.is-entering {
+      display: flex;
+      z-index: 4;
+    }
+
+    /* Animações de virada de página */
+    @keyframes pageTurnNextOut {
+      0% {
+        transform: rotateY(0deg) translateX(0);
+        opacity: 1;
+        box-shadow: 0 18px 42px rgba(17, 46, 31, 0.22);
+      }
+      100% {
+        transform: rotateY(-58deg) translateX(-40px);
+        opacity: 0;
+        box-shadow: 30px 18px 50px rgba(0, 0, 0, 0.28);
+      }
+    }
+
+    @keyframes pageTurnNextIn {
+      0% {
+        transform: translateX(18px) scale(0.985);
+        opacity: 0.45;
+      }
+      100% {
+        transform: translateX(0) scale(1);
+        opacity: 1;
+      }
+    }
+
+    @keyframes pageTurnPrevOut {
+      0% {
+        transform: translateX(0) scale(1);
+        opacity: 1;
+      }
+      100% {
+        transform: translateX(28px) scale(0.98);
+        opacity: 0;
+      }
+    }
+
+    @keyframes pageTurnPrevIn {
+      0% {
+        transform: rotateY(-55deg) translateX(-38px);
+        opacity: 0;
+      }
+      100% {
+        transform: rotateY(0deg) translateX(0);
+        opacity: 1;
+      }
+    }
+
+    .turn-next-out {
+      transform-origin: left center;
+      animation: pageTurnNextOut 0.44s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+    }
+
+    .turn-next-in {
+      animation: pageTurnNextIn 0.44s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+    }
+
+    .turn-prev-out {
+      animation: pageTurnPrevOut 0.44s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+    }
+
+    .turn-prev-in {
+      transform-origin: left center;
+      animation: pageTurnPrevIn 0.44s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+    }
+
+    /* Barra inferior discreta de instrução e atalho */
+    .bottom-hint {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      font-size: 0.76rem;
+      color: #36493f;
+      background: rgba(255, 255, 255, 0.65);
+      border-top: 1px solid #c3d1c7;
+      z-index: 90;
+    }
+
+    /* Botões laterais flutuantes para virar página no desktop */
+    .side-nav-btn {
+      position: fixed;
+      top: 52%;
+      transform: translateY(-50%);
+      z-index: 95;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--primary-dark);
+      font-size: 1.4rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .side-nav-btn:hover:not(:disabled) {
+      background: var(--primary);
+      color: #ffffff;
+      transform: translateY(-50%) scale(1.06);
+    }
+
+    .side-nav-btn:disabled {
+      opacity: 0.25;
+      cursor: default;
+    }
+
+    .side-prev { left: 16px; }
+    .side-next { right: 16px; }
+
+    .page-body {
+      flex: 1 1 auto;
+    }
+
+    /* Cabeçalho e rodapé internos do A4 */
+    .running-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 5px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+    }
+
+    .page-footer {
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .back-top {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .back-top:hover {
+      text-decoration: underline;
+    }
+
+    /* Capa */
+    .cover-page {
+      background: linear-gradient(155deg, #0b3926 0%, #135842 48%, #0b4a6e 100%);
+      color: #ffffff;
+      border: none;
+      padding: 22mm 20mm 16mm;
+      text-align: center;
+      box-shadow: 0 18px 42px rgba(10, 38, 25, 0.32), inset 10px 0 20px -10px rgba(0, 0, 0, 0.35);
+    }
+
+    .cover-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 700;
+      margin-bottom: 22px;
+    }
+
+    .cover-title {
+      font-size: 3rem;
+      line-height: 1.1;
+      margin: 0 0 14px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .cover-subtitle {
+      font-size: 1.2rem;
+      color: #d7f3e5;
+      max-width: 155mm;
+      margin: 0 auto 26px;
+      font-weight: 400;
+      line-height: 1.45;
+    }
+
+    .cover-illustration {
+      max-width: 150mm;
+      margin: 10px auto 24px;
+    }
+
+    .cover-meta {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+      color: #d1fae5;
+      margin-top: 12px;
+    }
+
+    .cover-meta span {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    /* Tipografia */
+    .chapter-tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--primary);
+      background: var(--bg-soft);
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1, h2, h3, h4 {
+      color: var(--ink);
+      line-height: 1.25;
+      margin-top: 0;
+    }
+
+    h2.chapter-title {
+      font-size: 1.52rem;
+      margin-bottom: 10px;
+      color: var(--primary-dark);
+    }
+
+    h3.section-title {
+      font-size: 1.06rem;
+      margin: 14px 0 6px;
+      color: var(--secondary);
+      border-left: 4px solid var(--primary);
+      padding-left: 10px;
+    }
+
+    p {
+      margin: 0 0 10px;
+      text-align: left;
+    }
+
+    ul, ol {
+      margin: 0 0 12px;
+      padding-left: 20px;
+    }
+
+    li {
+      margin-bottom: 5px;
+    }
+
+    .callout {
+      border-radius: 10px;
+      padding: 11px 14px;
+      margin: 11px 0;
+      border-left: 4px solid var(--primary);
+      background: var(--bg-soft);
+      font-size: 0.93rem;
+    }
+
+    .callout-title {
+      font-weight: 800;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+      color: var(--primary-dark);
+    }
+
+    .callout-info {
+      background: var(--bg-accent-soft);
+      border-left-color: var(--secondary);
+    }
+
+    .callout-info .callout-title {
+      color: #0c4a6e;
+    }
+
+    .callout-warn {
+      background: var(--bg-warn-soft);
+      border-left-color: var(--accent);
+    }
+
+    .callout-warn .callout-title {
+      color: #92400e;
+    }
+
+    .callout-danger {
+      background: var(--bg-danger-soft);
+      border-left-color: var(--danger);
+    }
+
+    .callout-danger .callout-title {
+      color: #7f1d1d;
+    }
+
+    .quote-highlight {
+      font-size: 0.96rem;
+      font-style: italic;
+      font-weight: 600;
+      color: var(--primary-dark);
+      background: linear-gradient(90deg, #eaf3ea, #f7fbf8);
+      border-left: 4px solid var(--primary);
+      padding: 10px 14px;
+      border-radius: 0 10px 10px 0;
+      margin: 11px 0;
+    }
+
+    .expediente-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+
+    .toc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+      margin-top: 14px;
+    }
+
+    .toc-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fbfdfb;
+      text-decoration: none;
+      color: var(--ink);
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .toc-item:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      background: var(--bg-soft);
+    }
+
+    .toc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .toc-num {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .toc-pg {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--secondary);
+      background: var(--bg-accent-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .toc-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .toc-desc {
+      font-size: 0.81rem;
+      color: var(--ink-muted);
+      line-height: 1.38;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 12px 0;
+    }
+
+    .compare-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: #fcfefd;
+      font-size: 0.91rem;
+    }
+
+    .compare-box h4 {
+      margin-bottom: 5px;
+      font-size: 0.97rem;
+      color: var(--primary-dark);
+    }
+
+    .explore-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .explore-card {
+      border: 1px solid #bfd9df;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .explore-card h4 {
+      margin: 0 0 2px;
+      font-size: 0.94rem;
+      color: #0c4a6e;
+    }
+
+    .explore-card p {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      margin: 0;
+      line-height: 1.36;
+    }
+
+    .explore-link {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--secondary);
+      text-decoration: none;
+    }
+
+    .explore-link:hover {
+      text-decoration: underline;
+    }
+
+    .checklist {
+      list-style: none;
+      padding: 0;
+      margin: 10px 0 6px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .checklist li {
+      margin: 0;
+    }
+
+    .check-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 12px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .check-label:hover {
+      border-color: var(--primary);
+    }
+
+    .check-label input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      margin-top: 2px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .check-label.checked {
+      background: #eef8f1;
+      border-color: var(--primary);
+    }
+
+    .check-label.checked span {
+      text-decoration: line-through;
+      color: var(--ink-muted);
+    }
+
+    .checklist-status {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-top: 6px;
+    }
+
+    .figure-box {
+      margin: 10px 0 4px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #f9fcfa;
+      text-align: center;
+    }
+
+    .figure-box svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .figure-caption {
+      margin-top: 6px;
+      font-size: 0.79rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .parts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+      margin: 11px 0;
+    }
+
+    .part-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px;
+      background: #fbfdfb;
+      text-align: center;
+    }
+
+    .part-card svg {
+      width: 64px;
+      height: 64px;
+      margin-bottom: 4px;
+    }
+
+    .part-card h4 {
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+      color: var(--primary-dark);
+    }
+
+    .part-card p {
+      font-size: 0.83rem;
+      color: var(--ink-muted);
+      margin: 0;
+      text-align: center;
+    }
+
+    .recipe-box {
+      border: 2px dashed var(--primary);
+      background: #f7fcf8;
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin: 6px 0;
+    }
+
+    .steps-list {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 0;
+      display: grid;
+      gap: 7px;
+    }
+
+    .step-item {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 0.89rem;
+    }
+
+    .step-num {
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 0.82rem;
+    }
+
+    .back-cover {
+      background: linear-gradient(155deg, #0f291f 0%, #153e31 100%);
+      color: #edf7f1;
+      border: none;
+    }
+
+    .back-cover h2, .back-cover h3, .back-cover h4 {
+      color: #ffffff;
+    }
+
+    .back-cover a {
+      color: #86efac;
+    }
+
+    .ref-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-top: 12px;
+      font-size: 0.91rem;
+    }
+
+    /* Celulares: leitura fluida por página */
+    @media (max-width: 680px) {
+      .topbar {
+        height: auto;
+        padding: 8px 10px;
+      }
+      .side-nav-btn, .bottom-hint {
+        display: none;
+      }
+      .book-stage {
+        top: 86px;
+        bottom: 0;
+        padding: 8px;
+      }
+      .book-scaler {
+        width: 100%;
+        height: 100%;
+        transform: none !important;
+      }
+      .book-scaler::before,
+      .book-scaler::after {
+        display: none;
+      }
+      .a4-page {
+        width: 100%;
+        height: 100%;
+        overflow-y: auto;
+        padding: 18px 16px;
+        border-radius: 10px;
+      }
+      .cover-page {
+        padding: 24px 16px;
+      }
+      .cover-title {
+        font-size: 2rem;
+      }
+      .toc-grid, .compare-grid, .explore-grid, .parts-grid, .expediente-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Impressão A4 completa de todas as 12 páginas */
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    @media print {
+      html, body {
+        height: auto;
+        overflow: visible;
+        background: #ffffff;
+      }
+      .topbar, .progress-bar-wrap, .side-nav-btn, .bottom-hint, .no-print {
+        display: none !important;
+      }
+      .book-stage {
+        position: static;
+        display: block;
+        overflow: visible;
+        perspective: none;
+      }
+      .book-scaler {
+        width: auto;
+        height: auto;
+        transform: none !important;
+      }
+      .book-scaler::before,
+      .book-scaler::after {
+        display: none;
+      }
+      .a4-page {
+        position: static;
+        display: flex !important;
+        opacity: 1 !important;
+        transform: none !important;
+        animation: none !important;
+        width: 210mm;
+        min-height: 297mm;
+        height: auto;
+        overflow: visible;
+        margin: 0;
+        box-shadow: none;
+        border: none;
+        border-radius: 0;
+        page-break-after: always;
+        break-after: page;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .a4-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      a {
+        text-decoration: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-bar-wrap no-print" aria-hidden="true">
+    <div class="progress-bar-fill" id="progressBar"></div>
+  </div>
+
+  <header class="topbar no-print">
+    <div class="topbar-left">
+      <a href="#pg-1" class="topbar-brand" data-go="1">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" fill="#1b7a4e"/>
+          <path d="M8 14c0-4 3.5-7 8-7 0 4.5-3 8-7 8-.4 0-.7-.1-1-.2z" fill="#a7f3d0"/>
+          <path d="M7 17c1.5-2 3.5-3.5 6-4.5" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        Conexão Verde
+      </a>
+      <span class="page-indicator" id="pageIndicator">Página 1 / 12</span>
+    </div>
+    <nav class="topbar-actions" aria-label="Controles do livro">
+      <button type="button" class="btn" id="prevPageBtn" title="Página anterior">&lsaquo; Anterior</button>
+      <button type="button" class="btn" id="nextPageBtn" title="Próxima página">Próxima &rsaquo;</button>
+      <a href="#pg-3" class="btn" data-go="3">Sumário</a>
+      <a href="#pg-9" class="btn" data-go="9">Oficina</a>
+      <button type="button" class="btn btn-primary" onclick="window.print()">Salvar / Imprimir PDF</button>
+    </nav>
+  </header>
+
+  <button type="button" class="side-nav-btn side-prev no-print" id="sidePrevBtn" aria-label="Página anterior">&lsaquo;</button>
+  <button type="button" class="side-nav-btn side-next no-print" id="sideNextBtn" aria-label="Próxima página">&rsaquo;</button>
+
+  <main class="book-stage" id="bookStage">
+    <div class="book-scaler" id="bookScaler">
+
+      <!-- PÁGINA 1: CAPA -->
+      <section id="pg-1" class="a4-page cover-page is-active" data-page="1" aria-label="Página 1 - Capa">
+        <div class="page-body">
+          <div class="cover-badge">E-book Educativo Interativo • Formato A4</div>
+          <h1 class="cover-title">Conexão Verde</h1>
+          <p class="cover-subtitle">
+            Como a Tecnologia, Nossas Telas e o Lixo Eletrônico Moldam o Futuro do Planeta
+          </p>
+
+          <div class="cover-illustration">
+            <svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustração combinando folhas, água, circuitos verdes, smartphone e engrenagens de robótica">
+              <defs>
+                <linearGradient id="glowGreen" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#34d399"/>
+                  <stop offset="100%" stop-color="#059669"/>
+                </linearGradient>
+                <linearGradient id="waterBlue" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#38bdf8"/>
+                  <stop offset="100%" stop-color="#0284c7"/>
+                </linearGradient>
+              </defs>
+
+              <circle cx="320" cy="170" r="142" fill="rgba(52, 211, 153, 0.14)"/>
+              <circle cx="320" cy="170" r="106" fill="rgba(56, 189, 248, 0.10)" stroke="rgba(167,243,208,0.35)" stroke-dasharray="6 6" stroke-width="2"/>
+
+              <path d="M115 120 H210 L235 145" stroke="#6ee7b7" stroke-width="3" fill="none" stroke-linecap="round"/>
+              <circle cx="115" cy="120" r="6" fill="#34d399"/>
+              <path d="M90 192 H185 L215 172" stroke="#38bdf8" stroke-width="3" fill="none" stroke-linecap="round"/>
+              <circle cx="90" cy="192" r="6" fill="#38bdf8"/>
+              <path d="M525 115 H430 L405 140" stroke="#6ee7b7" stroke-width="3" fill="none" stroke-linecap="round"/>
+              <circle cx="525" cy="115" r="6" fill="#34d399"/>
+              <path d="M542 208 H445 L415 182" stroke="#fbbf24" stroke-width="3" fill="none" stroke-linecap="round"/>
+              <circle cx="542" cy="208" r="6" fill="#fbbf24"/>
+
+              <g transform="translate(155, 222)">
+                <circle cx="0" cy="0" r="32" fill="#1e293b" stroke="#94a3b8" stroke-width="3"/>
+                <circle cx="0" cy="0" r="12" fill="#0c4a6e" stroke="#38bdf8" stroke-width="3"/>
+                <rect x="-6" y="-42" width="12" height="12" rx="2" fill="#94a3b8"/>
+                <rect x="-6" y="30" width="12" height="12" rx="2" fill="#94a3b8"/>
+                <rect x="-42" y="-6" width="12" height="12" rx="2" fill="#94a3b8"/>
+                <rect x="30" y="-6" width="12" height="12" rx="2" fill="#94a3b8"/>
+                <rect x="20" y="20" width="11" height="11" rx="2" transform="rotate(45 25 25)" fill="#94a3b8"/>
+                <rect x="-31" y="-31" width="11" height="11" rx="2" transform="rotate(45 -25 -25)" fill="#94a3b8"/>
+                <rect x="20" y="-31" width="11" height="11" rx="2" transform="rotate(45 25 -25)" fill="#94a3b8"/>
+                <rect x="-31" y="20" width="11" height="11" rx="2" transform="rotate(45 -25 25)" fill="#94a3b8"/>
+              </g>
+
+              <g transform="translate(478, 112)">
+                <path d="M0 -34 C18 -8, 28 8, 28 22 A28 28 0 1 1 -28 22 C-28 8, -18 -8, 0 -34Z" fill="url(#waterBlue)"/>
+                <path d="M-10 18 C-10 28, -2 34, 4 36" stroke="#e0f2fe" stroke-width="3" fill="none" stroke-linecap="round"/>
+              </g>
+
+              <g transform="translate(268, 74)">
+                <rect x="0" y="0" width="104" height="186" rx="18" fill="#0f172a" stroke="#6ee7b7" stroke-width="3"/>
+                <rect x="10" y="18" width="84" height="142" rx="8" fill="#ecfdf5"/>
+                <circle cx="52" cy="172" r="5" fill="#64748b"/>
+                <path d="M10 130 Q52 115 94 130 L94 160 L10 160 Z" fill="#15803d"/>
+                <path d="M52 126 V72" stroke="#166534" stroke-width="4" stroke-linecap="round"/>
+                <path d="M52 96 C26 90, 22 66, 46 66 C52 74, 52 84, 52 96Z" fill="url(#glowGreen)"/>
+                <path d="M52 84 C78 76, 82 52, 58 54 C52 62, 52 72, 52 84Z" fill="url(#glowGreen)"/>
+                <circle cx="52" cy="48" r="5" fill="#34d399"/>
+              </g>
+
+              <path d="M250 248 C205 223, 195 158, 250 138 C265 173, 265 218, 250 248Z" fill="#10b981" opacity="0.9"/>
+              <path d="M390 248 C435 223, 445 158, 390 138 C375 173, 375 218, 390 248Z" fill="#059669" opacity="0.9"/>
+
+              <g transform="translate(480, 236)">
+                <rect x="-28" y="-28" width="56" height="56" rx="10" fill="#1e293b" stroke="#34d399" stroke-width="2.5"/>
+                <circle cx="0" cy="0" r="20" fill="#0f172a"/>
+                <path d="M0 -4 C10 -18, 20 -10, 6 0 C20 10, 10 20, 0 6 C-10 20, -20 10, -6 0 C-20 -10, -10 -18, 0 -4Z" fill="#38bdf8"/>
+                <circle cx="0" cy="0" r="5" fill="#e2e8f0"/>
+              </g>
+            </svg>
+          </div>
+
+          <div class="cover-meta">
+            <span>Ensino Fundamental II e Médio</span>
+            <span>Educadores e Público Geral</span>
+            <span>Guia Prático + Oficina Criativa</span>
+          </div>
+        </div>
+
+        <div class="page-footer" style="border-top-color: rgba(255,255,255,0.2); color: #cbe7dc;">
+          <span>Cidadania Digital e Sustentabilidade</span>
+          <a href="#pg-2" class="back-top no-print" data-go="2" style="color: #86efac;">Abrir livro &rarr;</a>
+        </div>
+      </section>
+
+      <!-- PÁGINA 2: EXPEDIENTE E APRESENTAÇÃO -->
+      <section id="pg-2" class="a4-page" data-page="2" aria-label="Página 2 - Expediente e Apresentação">
+        <div class="page-body">
+          <div class="running-header">
+            <span>Conexão Verde • E-book Educativo</span>
+            <span>Expediente e Apresentação</span>
+          </div>
+
+          <div class="chapter-tag">Elementos Pré-Textuais</div>
+          <h2 class="chapter-title">Bem-vindo(a) à Conexão Verde!</h2>
+
+          <p>
+            Se você olhar ao redor agora, provavelmente há uma tela por perto: um celular na mão, um computador na mesa ou uma televisão na sala. A tecnologia tornou-se parte tão natural da nossa rotina que quase nunca paramos para perguntar de onde vêm os aparelhos que usamos, o que acontece nos bastidores de cada clique e para onde eles vão quando deixam de funcionar.
+          </p>
+          <p>
+            <strong>Este não é apenas um livro para ser lido da primeira à última página.</strong> Ele foi criado como um guia prático, reflexivo e interativo para ajudar estudantes, educadores e qualquer pessoa curiosa a repensar nossa relação diária com a tecnologia e a natureza.
+          </p>
+          <p>
+            Ao longo desta jornada, vamos desmistificar a "nuvem", descobrir como aplicativos e mundos virtuais podem proteger florestas e oceanos, entender a poluição invisível do excesso de telas e colocar a mão na massa transformando sucata eletrônica em invenções divertidas — sem precisar de programação complexa ou ferramentas difíceis.
+          </p>
+
+          <div class="callout">
+            <div class="callout-title">Como navegar neste livro digital</div>
+            <ul style="margin-bottom: 0;">
+              <li><strong>Vire as páginas com o scroll do mouse:</strong> gire a rodinha do mouse para baixo ou para cima para avançar ou voltar entre as 12 páginas A4.</li>
+              <li><strong>Navegue pelo Sumário Interativo:</strong> na próxima página, clique em qualquer capítulo para abrir diretamente na folha desejada.</li>
+              <li><strong>Participe dos desafios:</strong> marque o checklist de higiene digital no Capítulo 3 diretamente na tela (ou imprima em PDF para usar em sala de aula).</li>
+              <li><strong>Construa na oficina:</strong> siga o passo a passo do Capítulo 5 com supervisão de um adulto ou professor para criar brinquedos com peças de computador antigo.</li>
+            </ul>
+          </div>
+
+          <div class="expediente-grid">
+            <div>
+              <strong>Título:</strong><br/>Conexão Verde: Como a Tecnologia, Nossas Telas e o Lixo Eletrônico Moldam o Futuro do Planeta
+            </div>
+            <div>
+              <strong>Público-Alvo:</strong><br/>Estudantes (Ensino Fundamental II e Médio), educadores e cidadãos interessados em sustentabilidade
+            </div>
+            <div>
+              <strong>Formato:</strong><br/>Livro Digital Interativo em páginas A4 (210 × 297 mm), compatível com GitHub Pages e exportação em PDF
+            </div>
+            <div>
+              <strong>Propósito Educativo:</strong><br/>Projeto Integrador — Educação Ambiental, Cidadania Digital e Cultura Maker Sustentável
+            </div>
+          </div>
+        </div>
+
+        <div class="page-footer">
+          <span>Página 2 de 12</span>
+          <a href="#pg-3" class="back-top no-print" data-go="3">Ir para o Sumário &rarr;</a>
+        </div>
+      </section>
+
+      <!-- PÁGINA 3: SUMÁRIO INTERATIVO -->
+      <section id="pg-3" class="a4-page" data-page="3" aria-label="Página 3 - Sumário Interativo">
+        <div class="page-body">
+          <div class="running-header">
+            <span>Conexão Verde • E-book Educativo</span>
+            <span>Sumário Interativo</span>
+          </div>
+
+          <div class="chapter-tag">Navegação Rápida</div>
+          <h2 class="chapter-title">Sumário Interativo</h2>
+          <p>Clique em qualquer cartão abaixo para virar diretamente para a página correspondente do livro:</p>
+
+          <div class="toc-grid">
+            <a href="#pg-4" class="toc-item" data-go="4">
+              <div class="toc-top">
+                <span class="toc-num">Capítulo 1</span>
+                <span class="toc-pg">Página 4</span>
+              </div>
+              <span class="toc-name">O Cenário Atual</span>
+              <span class="toc-desc">Onde a natureza e o digital se encontram? A ilusão da "nuvem" e o infográfico do caminho invisível de um clique.</span>
+            </a>
+
+            <a href="#pg-5" class="toc-item" data-go="5">
+              <div class="toc-top">
+                <span class="toc-num">Capítulo 2</span>
+                <span class="toc-pg">Página 5</span>
+              </div>
+              <span class="toc-name">Tecnologia a Favor da Natureza</span>
+              <span class="toc-desc">RV/RA, ciência cidadã, aplicativos ambientais, gamificação e o box "Para Explorar".</span>
+            </a>
+
+            <a href="#pg-6" class="toc-item" data-go="6">
+              <div class="toc-top">
+                <span class="toc-num">Capítulo 3 • Parte 1</span>
+                <span class="toc-pg">Página 6</span>
+              </div>
+              <span class="toc-name">O Custo Invisível do Clique</span>
+              <span class="toc-desc">Pegada de carbono digital, extrativismo mineral e obsolescência programada vs. percebida.</span>
+            </a>
+
+            <a href="#pg-7" class="toc-item" data-go="7">
+              <div class="toc-top">
+                <span class="toc-num">Capítulo 3 • Parte 2</span>
+                <span class="toc-pg">Página 7</span>
+              </div>
+              <span class="toc-name">Déficit de Natureza e Checklist</span>
+              <span class="toc-desc">A desconexão com o mundo natural e o desafio interativo de Higiene Digital Sustentável.</span>
+            </a>
+
+            <a href="#pg-8" class="toc-item" data-go="8">
+              <div class="toc-top">
+                <span class="toc-num">Capítulo 4</span>
+                <span class="toc-pg">Página 8</span>
+              </div>
+              <span class="toc-name">O Lado Oculto do Progresso</span>
+              <span class="toc-desc">Lixo eletrônico (REEE), perigo químico, economia circular, logística reversa e mapa comparativo.</span>
+            </a>
+
+            <a href="#pg-9" class="toc-item" data-go="9">
+              <div class="toc-top">
+                <span class="toc-num">Capítulo 5 • Oficina</span>
+                <span class="toc-pg">Página 9</span>
+              </div>
+              <span class="toc-name">Consciência e Tesouro do PC</span>
+              <span class="toc-desc">Por que conservar o planeta, filosofia Lixo Zero e as peças reaproveitáveis de um computador velho.</span>
+            </a>
+
+            <a href="#pg-10" class="toc-item" data-go="10">
+              <div class="toc-top">
+                <span class="toc-num">Capítulo 5 • Receita</span>
+                <span class="toc-pg">Página 10</span>
+              </div>
+              <span class="toc-name">Barco a Jato / Carrinho de Vento</span>
+              <span class="toc-desc">Materiais, diagrama de ligação sem solda e passo a passo ilustrado com cooler de PC.</span>
+            </a>
+
+            <a href="#pg-11" class="toc-item" data-go="11">
+              <div class="toc-top">
+                <span class="toc-num">Capítulo 5 • Ideias</span>
+                <span class="toc-pg">Página 11</span>
+              </div>
+              <span class="toc-name">Outras Invenções e Segurança</span>
+              <span class="toc-desc">Robô articulado de sucata, pião giratório de CD, cuidados obrigatórios e descarte final.</span>
+            </a>
+
+            <a href="#pg-12" class="toc-item" data-go="12" style="grid-column: 1 / -1;">
+              <div class="toc-top">
+                <span class="toc-num">Conclusão e Contracapa</span>
+                <span class="toc-pg">Página 12</span>
+              </div>
+              <span class="toc-name">O Futuro é Híbrido e Consciente + Onde Descartar</span>
+              <span class="toc-desc">Mensagem final, referências complementares e links oficiais de pontos de coleta de lixo eletrônico no Brasil (Green Eletron e ABREE).</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="page-footer">
+          <span>Página 3 de 12</span>
+          <a href="#pg-4" class="back-top no-print" data-go="4">Iniciar Capítulo 1 &rarr;</a>
+        </div>
+      </section>
+
+      <!-- PÁGINA 4: CAPÍTULO 1 -->
+      <section id="pg-4" class="a4-page" data-page="4" aria-label="Página 4 - Capítulo 1">
+        <div class="page-body">
+          <div class="running-header">
+            <span>Capítulo 1</span>
+            <span>O Cenário Atual</span>
+          </div>
+
+          <div class="chapter-tag">Capítulo 1</div>
+          <h2 class="chapter-title">O Cenário Atual — Onde a Natureza e o Digital se Encontram?</h2>
+
+          <div class="callout callout-info">
+            <div class="callout-title">Objetivo do Capítulo</div>
+            Contextualizar a crise ambiental contemporânea e desmistificar a ideia de que o mundo digital é "imaterial" ou 100% limpo.
+          </div>
+
+          <h3 class="section-title">1.1. O Planeta em Alerta</h3>
+          <p>
+            Vivemos um momento decisivo na história da Terra. Todos os dias ouvimos falar de ondas de calor extremas, enchentes severas, secas prolongadas, perda acelerada de biodiversidade e redução das reservas de água doce e minerais estratégicos. Esses fenômenos não acontecem de forma isolada: fazem parte de um desequilíbrio global provocado pela forma como extraímos recursos, produzimos mercadorias e geramos resíduos.
+          </p>
+          <p>
+            Muitas vezes, ao pensar em "crise ambiental", imaginamos apenas florestas distantes ou geleiras que nunca vimos. Mas a verdade é próxima do nosso cotidiano: cada alimento no prato, cada roupa e cada tela acesa dependem diretamente da saúde dos ecossistemas.
+          </p>
+
+          <blockquote class="quote-highlight">
+            "O meio ambiente não é apenas 'a floresta distante', mas o espaço onde vivemos e de onde tiramos os recursos para tudo o que usamos."
+          </blockquote>
+
+          <h3 class="section-title">1.2. A Ilusão da "Nuvem"</h3>
+          <p>
+            A palavra <strong>"nuvem"</strong> (<em>cloud</em>) passa uma sensação leve, quase mágica. Parece que, ao salvar uma foto, enviar um áudio ou assistir a um vídeo em <em>streaming</em>, esses arquivos ficam flutuando no ar sem gastar nada do planeta.
+          </p>
+          <p>
+            Na realidade, a nuvem é física e pesada. Seus vídeos, mensagens e jogos ficam guardados em gigantescos galpões cheios de computadores superpotentes ligados 24 horas por dia, chamados de <strong>Data Centers</strong>. Para evitar que superaqueçam, esses centros consomem quantidades imensas de <strong>energia elétrica</strong> e milhões de litros de <strong>água</strong> para resfriamento.
+          </p>
+
+          <figure class="figure-box">
+            <svg viewBox="0 0 760 235" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Infográfico mostrando o caminho invisível de um clique até o consumo de energia e água">
+              <path d="M165 108 H215" stroke="#1b7a4e" stroke-width="3" stroke-dasharray="5 4"/>
+              <polygon points="215,102 227,108 215,114" fill="#1b7a4e"/>
+              <path d="M365 108 H415" stroke="#0e7490" stroke-width="3" stroke-dasharray="5 4"/>
+              <polygon points="415,102 427,108 415,114" fill="#0e7490"/>
+              <path d="M565 108 H610" stroke="#d97706" stroke-width="3" stroke-dasharray="5 4"/>
+              <polygon points="610,102 622,108 610,114" fill="#d97706"/>
+
+              <rect x="20" y="38" width="145" height="142" rx="14" fill="#ecfdf5" stroke="#1b7a4e" stroke-width="2"/>
+              <rect x="68" y="58" width="48" height="70" rx="8" fill="#1e293b"/>
+              <rect x="74" y="67" width="36" height="48" rx="3" fill="#38bdf8"/>
+              <circle cx="92" cy="91" r="9" fill="#ffffff" opacity="0.9"/>
+              <polygon points="89,86 98,91 89,96" fill="#0e7490"/>
+              <text x="92" y="150" text-anchor="middle" font-size="13" font-weight="bold" fill="#115234">1. O Seu Clique</text>
+              <text x="92" y="167" text-anchor="middle" font-size="11" fill="#4b5e53">Foto, vídeo ou busca</text>
+
+              <rect x="228" y="38" width="138" height="142" rx="14" fill="#e6f4f7" stroke="#0e7490" stroke-width="2"/>
+              <line x1="297" y1="65" x2="297" y2="125" stroke="#0e7490" stroke-width="4" stroke-linecap="round"/>
+              <line x1="280" y1="125" x2="314" y2="125" stroke="#0e7490" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="297" cy="63" r="6" fill="#0284c7"/>
+              <path d="M279 55 A22 22 0 0 0 279 79" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+              <path d="M315 55 A22 22 0 0 1 315 79" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+              <text x="297" y="150" text-anchor="middle" font-size="13" font-weight="bold" fill="#0c4a6e">2. Redes &amp; Cabos</text>
+              <text x="297" y="167" text-anchor="middle" font-size="11" fill="#4b5e53">Antenas e fibra óptica</text>
+
+              <rect x="428" y="38" width="138" height="142" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+              <rect x="462" y="57" width="70" height="70" rx="6" fill="#334155"/>
+              <rect x="470" y="66" width="54" height="10" rx="2" fill="#94a3b8"/>
+              <circle cx="477" cy="71" r="2.5" fill="#22c55e"/>
+              <rect x="470" y="83" width="54" height="10" rx="2" fill="#94a3b8"/>
+              <circle cx="477" cy="88" r="2.5" fill="#22c55e"/>
+              <rect x="470" y="100" width="54" height="10" rx="2" fill="#94a3b8"/>
+              <circle cx="477" cy="105" r="2.5" fill="#f59e0b"/>
+              <text x="497" y="150" text-anchor="middle" font-size="13" font-weight="bold" fill="#92400e">3. Data Center</text>
+              <text x="497" y="167" text-anchor="middle" font-size="11" fill="#4b5e53">Servidores físicos 24h</text>
+
+              <rect x="622" y="38" width="122" height="142" rx="14" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/>
+              <polygon points="665,61 652,89 664,89 658,113 677,81 665,81" fill="#f59e0b"/>
+              <path d="M705 63 C715 77, 720 87, 720 95 A15 15 0 1 1 690 95 C690 87, 695 77, 705 63Z" fill="#0284c7"/>
+              <text x="683" y="150" text-anchor="middle" font-size="13" font-weight="bold" fill="#7f1d1d">4. Custo Real</text>
+              <text x="683" y="167" text-anchor="middle" font-size="11" fill="#4b5e53">Eletricidade e água</text>
+
+              <text x="380" y="212" text-anchor="middle" font-size="12" font-weight="600" fill="#1b2a22">
+                Todo arquivo "na nuvem" ocupa espaço físico em servidores reais e consome recursos da natureza.
+              </text>
+            </svg>
+            <figcaption class="figure-caption">Infográfico 1 — O caminho invisível de um clique até o consumo de energia e água.</figcaption>
+          </figure>
+        </div>
+
+        <div class="page-footer">
+          <span>Página 4 de 12</span>
+          <a href="#pg-3" class="back-top no-print" data-go="3">Voltar ao Sumário</a>
+        </div>
+      </section>
+
+      <!-- PÁGINA 5: CAPÍTULO 2 -->
+      <section id="pg-5" class="a4-page" data-page="5" aria-label="Página 5 - Capítulo 2">
+        <div class="page-body">
+          <div class="running-header">
+            <span>Capítulo 2</span>
+            <span>Tecnologia a Favor da Natureza</span>
+          </div>
+
+          <div class="chapter-tag">Capítulo 2</div>
+          <h2 class="chapter-title">Tecnologia a Favor da Natureza — Aliada da Educação Ambiental</h2>
+
+          <div class="callout callout-info">
+            <div class="callout-title">Pergunta-Chave do Capítulo</div>
+            <em>"Como a tecnologia pode ser usada para melhorar a educação ambiental?"</em> — Conheça ferramentas práticas e inovadoras que transformam telas em pontes para a preservação.
+          </div>
+
+          <h3 class="section-title">2.1. Aproximando o Distante (RV e RA)</h3>
+          <p>
+            Nem toda escola consegue viajar até a Floresta Amazônica, um recife de corais ou uma geleira. Com a <strong>Realidade Virtual (RV)</strong> e a <strong>Realidade Aumentada (RA)</strong>, estudantes podem explorar esses ecossistemas sem sair da sala de aula. A imersão desperta <strong>empatia ambiental</strong>: o que antes era apenas um texto distante vira experiência viva.
+          </p>
+
+          <h3 class="section-title">2.2. Ciência Cidadã e Aplicativos</h3>
+          <p>
+            Na <strong>Ciência Cidadã</strong>, qualquer smartphone funciona como ferramenta científica:
+          </p>
+          <ul>
+            <li><strong>Mapeamento da biodiversidade:</strong> apps gratuitos identificam plantas e animais por foto e ajudam cientistas a registrar espécies.</li>
+            <li><strong>Monitoramento e denúncias:</strong> plataformas acompanham focos de queimadas, qualidade do ar e permitem denunciar crimes ambientais em tempo real.</li>
+          </ul>
+
+          <h3 class="section-title">2.3. Gamificação e Redes Sociais</h3>
+          <p>
+            Jogos educativos e simuladores de gestão sustentável ensinam jovens a equilibrar energia limpa, reciclagem e consumo consciente. Nas redes sociais, criadores de conteúdo transformam hábitos ecológicos em desafios criativos e acessíveis.
+          </p>
+
+          <div class="callout callout-info" style="margin-bottom: 0;">
+            <div class="callout-title">Box "Para Explorar" — Aplicativos e Portais Gratuitos</div>
+            <p style="margin-bottom: 6px; font-size: 0.88rem;">
+              Acesse estes projetos reais de ciência cidadã, identificação de espécies e monitoramento climático:
+            </p>
+            <div class="explore-grid">
+              <div class="explore-card">
+                <div>
+                  <h4>iNaturalist</h4>
+                  <p>Identifique plantas e animais por foto e contribua com mapas globais de biodiversidade.</p>
+                </div>
+                <a class="explore-link" href="https://www.inaturalist.org/" target="_blank" rel="noopener noreferrer">inaturalist.org &rarr;</a>
+              </div>
+
+              <div class="explore-card">
+                <div>
+                  <h4>Pl@ntNet</h4>
+                  <p>Aplicativo colaborativo que reconhece milhares de espécies de plantas pela câmera do celular.</p>
+                </div>
+                <a class="explore-link" href="https://plantnet.org/" target="_blank" rel="noopener noreferrer">plantnet.org &rarr;</a>
+              </div>
+
+              <div class="explore-card">
+                <div>
+                  <h4>MapBiomas Brasil</h4>
+                  <p>Acompanhe a transformação da cobertura vegetal, rios e biomas brasileiros ao longo do tempo.</p>
+                </div>
+                <a class="explore-link" href="https://brasil.mapbiomas.org/" target="_blank" rel="noopener noreferrer">brasil.mapbiomas.org &rarr;</a>
+              </div>
+
+              <div class="explore-card">
+                <div>
+                  <h4>TerraBrasilis / INPE</h4>
+                  <p>Portal oficial com dados abertos sobre monitoramento ambiental e queimadas no Brasil.</p>
+                </div>
+                <a class="explore-link" href="https://terrabrasilis.dpi.inpe.br/" target="_blank" rel="noopener noreferrer">terrabrasilis.dpi.inpe.br &rarr;</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="page-footer">
+          <span>Página 5 de 12</span>
+          <a href="#pg-3" class="back-top no-print" data-go="3">Voltar ao Sumário</a>
+        </div>
+      </section>
+
+      <!-- PÁGINA 6: CAPÍTULO 3 (PARTE 1) -->
+      <section id="pg-6" class="a4-page" data-page="6" aria-label="Página 6 - Capítulo 3 (Parte 1)">
+        <div class="page-body">
+          <div class="running-header">
+            <span>Capítulo 3</span>
+            <span>O Custo Invisível do Clique</span>
+          </div>
+
+          <div class="chapter-tag">Capítulo 3 • Parte 1</div>
+          <h2 class="chapter-title">O Custo Invisível do Clique — Os Impactos Ambientais do Uso Excessivo de Telas</h2>
+
+          <div class="callout callout-info">
+            <div class="callout-title">Pergunta-Chave do Capítulo</div>
+            <em>"Que tipo de questões ambientais podem ser associadas aos impactos do uso excessivo de telas?"</em> — Conectando saúde digital e pegada ecológica.
+          </div>
+
+          <h3 class="section-title">3.1. A Pegada de Carbono Digital</h3>
+          <p>
+            Assim como veículos liberam gases poluentes, nossa vida conectada deixa uma <strong>pegada de carbono</strong>. Cada hora extra assistindo a vídeos por <em>streaming</em> em alta definição, rolando o feed infinito das redes sociais ou mantendo milhares de arquivos duplicados exige trabalho contínuo de servidores e redes elétricas.
+          </p>
+          <p>
+            Quando a eletricidade usada para alimentar esses servidores vem de fontes não renováveis, cada gigabyte trafegado gera emissões indiretas de dióxido de carbono (CO₂). A esse impacto acumulado damos o nome de <strong>Poluição Digital</strong>.
+          </p>
+
+          <h3 class="section-title">3.2. Extrativismo e Minerais de Conflito</h3>
+          <p>
+            Um smartphone concentra dezenas de elementos retirados do subsolo do planeta: <strong>lítio e cobalto</strong> (nas baterias), <strong>ouro, cobre e prata</strong> (nos circuitos) e <strong>terras raras</strong> (nas telas e alto-falantes).
+          </p>
+          <p>
+            A corrida pelo aparelho mais recente impulsiona a mineração intensiva, gerando desmatamento, contaminação de rios por rejeitos químicos, destruição de ecossistemas e, em diversas regiões, conflitos sociais e trabalho precário.
+          </p>
+
+          <h3 class="section-title">3.3. Obsolescência Programada vs. Obsolescência Percebida</h3>
+          <p>
+            Por que trocamos de celular, fone ou computador antes da hora? Dois fatores principais alimentam esse ciclo de descarte acelerado:
+          </p>
+
+          <div class="compare-grid">
+            <div class="compare-box">
+              <h4>Obsolescência Programada</h4>
+              <p style="margin-bottom:0;">
+                Quando o produto é projetado para durar menos tempo do que poderia — baterias coladas difíceis de substituir, peças frágeis ou atualizações de sistema que tornam o aparelho antigo lento.
+              </p>
+            </div>
+            <div class="compare-box">
+              <h4>Obsolescência Percebida</h4>
+              <p style="margin-bottom:0;">
+                Quando o aparelho continua funcionando perfeitamente, mas a publicidade, a moda e a pressão social nos convencem de que ele "ficou velho" e precisa ser trocado todo ano.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="page-footer">
+          <span>Página 6 de 12</span>
+          <a href="#pg-3" class="back-top no-print" data-go="3">Voltar ao Sumário</a>
+        </div>
+      </section>
+
+      <!-- PÁGINA 7: CAPÍTULO 3 (PARTE 2) -->
+      <section id="pg-7" class="a4-page" data-page="7" aria-label="Página 7 - Capítulo 3 (Parte 2)">
+        <div class="page-body">
+          <div class="running-header">
+            <span>Capítulo 3</span>
+            <span>Déficit de Natureza e Higiene Digital</span>
+          </div>
+
+          <div class="chapter-tag">Capítulo 3 • Parte 2</div>
+          <h3 class="section-title" style="margin-top: 4px;">3.4. Desconexão da Natureza (Déficit de Natureza)</h3>
+          <p>
+            Além da energia e da mineração, existe um impacto comportamental profundo: quanto mais tempo passamos presos às telas, menos tempo dedicamos a caminhar em parques, observar árvores, sentir a chuva ou conviver ao ar livre.
+          </p>
+          <p>
+            Especialistas chamam esse fenômeno de <strong>Déficit de Natureza</strong>. A relação é direta: quem não conhece, não experimenta e não convive com o mundo natural tende a se importar menos com a sua preservação no futuro. Cuidar da saúde digital também significa abrir janelas para o mundo real.
+          </p>
+
+          <div class="callout" style="margin-top: 18px;">
+            <div class="callout-title">Desafio Rápido ao Leitor — Checklist de Higiene Digital Sustentável</div>
+            <p style="margin-bottom: 8px;">
+              Marque as ações que você já pratica (ou vai adotar hoje!) para reduzir sua poluição digital e estender a vida útil dos aparelhos:
+            </p>
+
+            <ul class="checklist" id="hygieneChecklist">
+              <li>
+                <label class="check-label">
+                  <input type="checkbox" data-id="c1" />
+                  <span><strong>Limpar e-mails antigos e a nuvem:</strong> apagar mensagens com anexos pesados, fotos repetidas e vídeos desnecessários.</span>
+                </label>
+              </li>
+              <li>
+                <label class="check-label">
+                  <input type="checkbox" data-id="c2" />
+                  <span><strong>Reduzir brilho da tela e resolução de vídeos:</strong> assistir em 480p ou 720p no celular economiza bateria, dados e energia dos servidores.</span>
+                </label>
+              </li>
+              <li>
+                <label class="check-label">
+                  <input type="checkbox" data-id="c3" />
+                  <span><strong>Estender a vida útil dos aparelhos:</strong> usar capa protetora, cuidar da bateria e preferir consertar em vez de trocar todos os anos.</span>
+                </label>
+              </li>
+              <li>
+                <label class="check-label">
+                  <input type="checkbox" data-id="c4" />
+                  <span><strong>Desativar a reprodução automática:</strong> evitar que vídeos rodem sozinhos no feed quando você não está assistindo.</span>
+                </label>
+              </li>
+              <li>
+                <label class="check-label">
+                  <input type="checkbox" data-id="c5" />
+                  <span><strong>Fazer pausas diárias ao ar livre:</strong> reservar momentos sem tela para conversar, praticar esportes e estar em contato com a natureza.</span>
+                </label>
+              </li>
+            </ul>
+            <div class="checklist-status" id="checklistStatus">0 de 5 hábitos marcados — comece pelo primeiro!</div>
+          </div>
+        </div>
+
+        <div class="page-footer">
+          <span>Página 7 de 12</span>
+          <a href="#pg-3" class="back-top no-print" data-go="3">Voltar ao Sumário</a>
+        </div>
+      </section>
+
+      <!-- PÁGINA 8: CAPÍTULO 4 -->
+      <section id="pg-8" class="a4-page" data-page="8" aria-label="Página 8 - Capítulo 4">
+        <div class="page-body">
+          <div class="running-header">
+            <span>Capítulo 4</span>
+            <span>Lixo Tecnológico e Sucata Eletrônica</span>
+          </div>
+
+          <div class="chapter-tag">Capítulo 4</div>
+          <h2 class="chapter-title">O Lado Oculto do Progresso — Lixo Tecnológico e Sucata Eletrônica</h2>
+
+          <h3 class="section-title">4.1. O que é o Lixo Eletrônico (E-lixo / REEE)?</h3>
+          <p>
+            Chamamos de <strong>lixo eletrônico</strong> (ou <strong>REEE</strong> — Resíduos de Equipamentos Eletroeletrônicos) todo aparelho elétrico ou eletrônico quebrado, obsoleto ou sem uso: de pilhas, cabos e fones de ouvido até celulares, computadores, geladeiras e brinquedos eletrônicos.
+          </p>
+
+          <h3 class="section-title">4.2. O Perigo Químico no Lixo Comum</h3>
+          <div class="callout callout-danger">
+            <div class="callout-title">Metais Pesados e Contaminação</div>
+            Placas, baterias e telas antigas contêm substâncias tóxicas como <strong>chumbo, mercúrio, cádmio e berílio</strong>. Quando descartados em lixões ou aterros comuns, esses metais escorrem com a chuva, contaminam o <strong>solo</strong> e os <strong>lençóis freáticos</strong>, entram na <strong>cadeia alimentar</strong> e podem causar graves doenças.
+          </div>
+
+          <h3 class="section-title">4.3. Economia Circular e Logística Reversa</h3>
+          <p>
+            A solução está em transformar o descarte em ciclo contínuo: por meio da <strong>mineração urbana</strong>, empresas especializadas recuperam ouro, cobre e plásticos de aparelhos velhos. Pela <strong>logística reversa</strong>, fabricantes e lojas disponibilizam pontos de coleta gratuitos para receber o e-lixo com segurança.
+          </p>
+
+          <figure class="figure-box">
+            <svg viewBox="0 0 760 285" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mapa comparativo mostrando o destino de um celular no lixo comum versus na reciclagem especializada">
+              <rect x="295" y="10" width="170" height="52" rx="12" fill="#1e293b"/>
+              <text x="380" y="34" text-anchor="middle" font-size="14" font-weight="bold" fill="#ffffff">Celular Quebrado</text>
+              <text x="380" y="51" text-anchor="middle" font-size="11" fill="#cbd5e1">Qual caminho ele vai seguir?</text>
+
+              <path d="M330 62 C260 88, 195 85, 185 110" fill="none" stroke="#b91c1c" stroke-width="3"/>
+              <polygon points="179,106 185,118 191,106" fill="#b91c1c"/>
+
+              <path d="M430 62 C500 88, 565 85, 575 110" fill="none" stroke="#1b7a4e" stroke-width="3"/>
+              <polygon points="569,106 575,118 581,106" fill="#1b7a4e"/>
+
+              <rect x="28" y="120" width="320" height="152" rx="14" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/>
+              <text x="188" y="144" text-anchor="middle" font-size="14" font-weight="bold" fill="#991b1b">Lixo Comum (Descarte Errado)</text>
+              <rect x="48" y="158" width="280" height="28" rx="8" fill="#ffffff" stroke="#fecaca"/>
+              <text x="188" y="176" text-anchor="middle" font-size="12" fill="#7f1d1d">1. Vai para lixões ou aterros comuns</text>
+              <rect x="48" y="194" width="280" height="28" rx="8" fill="#ffffff" stroke="#fecaca"/>
+              <text x="188" y="212" text-anchor="middle" font-size="12" fill="#7f1d1d">2. Libera chumbo, mercúrio e cádmio</text>
+              <rect x="48" y="230" width="280" height="28" rx="8" fill="#fee2e2" stroke="#f87171"/>
+              <text x="188" y="248" text-anchor="middle" font-size="12" font-weight="bold" fill="#7f1d1d">3. Contamina solo, água e saúde</text>
+
+              <rect x="412" y="120" width="320" height="152" rx="14" fill="#ecfdf5" stroke="#1b7a4e" stroke-width="2"/>
+              <text x="572" y="144" text-anchor="middle" font-size="14" font-weight="bold" fill="#115234">Logística Reversa (Caminho Certo)</text>
+              <rect x="432" y="158" width="280" height="28" rx="8" fill="#ffffff" stroke="#a7f3d0"/>
+              <text x="572" y="176" text-anchor="middle" font-size="12" fill="#14532d">1. Entrega em ponto de coleta (e-lixo)</text>
+              <rect x="432" y="194" width="280" height="28" rx="8" fill="#ffffff" stroke="#a7f3d0"/>
+              <text x="572" y="212" text-anchor="middle" font-size="12" fill="#14532d">2. Triagem segura e mineração urbana</text>
+              <rect x="432" y="230" width="280" height="28" rx="8" fill="#d1fae5" stroke="#34d399"/>
+              <text x="572" y="248" text-anchor="middle" font-size="12" font-weight="bold" fill="#065f46">3. Ouro, cobre e plásticos viram novos itens</text>
+            </svg>
+            <figcaption class="figure-caption">Mapa Visual — O destino de um celular no lixo comum versus na reciclagem especializada.</figcaption>
+          </figure>
+        </div>
+
+        <div class="page-footer">
+          <span>Página 8 de 12</span>
+          <a href="#pg-3" class="back-top no-print" data-go="3">Voltar ao Sumário</a>
+        </div>
+      </section>
+
+      <!-- PÁGINA 9: CAPÍTULO 5 (PARTE 1) -->
+      <section id="pg-9" class="a4-page" data-page="9" aria-label="Página 9 - Capítulo 5 (Parte 1)">
+        <div class="page-body">
+          <div class="running-header">
+            <span>Capítulo 5 • Oficina Criativa</span>
+            <span>Consciência e Peças do PC</span>
+          </div>
+
+          <div class="chapter-tag">Capítulo 5 • Guia Prático da Oficina</div>
+          <h2 class="chapter-title">Mão na Massa — Oficina Criativa de Brinquedos e Invenções com Sucata</h2>
+
+          <div class="callout callout-info">
+            <div class="callout-title">Objetivo da Oficina</div>
+            Transformar peças de computadores e eletrônicos velhos em brinquedos ou objetos incríveis, unindo conscientização ambiental e criatividade — <strong>sem exigir solda nem programação!</strong>
+          </div>
+
+          <h3 class="section-title">5.1. Por que Conservar o Meio Ambiente?</h3>
+          <p>
+            <strong>O Impacto das Nossas Escolhas:</strong> A natureza funciona como uma grande engrenagem — cada árvore, rio e animal tem um papel fundamental para o clima e nosso bem-estar.
+          </p>
+          <p>
+            <strong>O Poder de Reutilizar ("Lixo Zero"):</strong> Antes de comprar um brinquedo novo feito de plástico virgem, olhe para o que já existe ao redor. Dar nova vida a uma peça que iria para o lixo economiza água, energia e evita poluição por centenas de anos.
+          </p>
+
+          <blockquote class="quote-highlight">
+            "Não existe 'jogar fora', porque o 'fora' ainda é o nosso planeta." &bull; "Inventar é cuidar do futuro."
+          </blockquote>
+
+          <h3 class="section-title">5.2. O Tesouro Escondido Dentro de um Computador Velho</h3>
+          <p>
+            Com a ajuda de um adulto ou educador, abrir um gabinete de computador (CPU) antigo revela peças seguras e cheias de potencial criativo:
+          </p>
+
+          <div class="parts-grid">
+            <div class="part-card">
+              <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect x="10" y="10" width="60" height="60" rx="8" fill="#1e293b"/>
+                <circle cx="40" cy="40" r="22" fill="#0f172a"/>
+                <path d="M40 35 C50 20, 62 28, 45 40 C62 50, 50 62, 40 45 C30 62, 18 50, 35 40 C18 28, 30 20, 40 35Z" fill="#34d399"/>
+                <circle cx="40" cy="40" r="5" fill="#ffffff"/>
+              </svg>
+              <h4>Cooler (Ventoinha)</h4>
+              <p>Pequeno ventilador que gira rápido quando ligado a uma pilha ou bateria.</p>
+            </div>
+
+            <div class="part-card">
+              <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="30" cy="44" r="18" fill="none" stroke="#0e7490" stroke-width="7" stroke-dasharray="6 4"/>
+                <circle cx="30" cy="44" r="6" fill="#0e7490"/>
+                <circle cx="56" cy="28" r="12" fill="none" stroke="#1b7a4e" stroke-width="5" stroke-dasharray="5 3"/>
+                <circle cx="56" cy="28" r="4" fill="#1b7a4e"/>
+              </svg>
+              <h4>Drive de CD/DVD</h4>
+              <p>Contém motorzinhos elétricos, engrenagens de plástico resistentes e ímãs poderosos.</p>
+            </div>
+
+            <div class="part-card">
+              <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M15 58 C25 22, 40 58, 52 24 C60 16, 66 28, 66 44" fill="none" stroke="#ef4444" stroke-width="5" stroke-linecap="round"/>
+                <path d="M15 44 C28 18, 44 48, 58 34" fill="none" stroke="#eab308" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="62" cy="56" r="10" fill="#3b82f6"/>
+                <circle cx="62" cy="56" r="4" fill="#ffffff"/>
+              </svg>
+              <h4>Cabos Coloridos e Botões</h4>
+              <p>Ótimos para fazer conexões simples e decorar robôs, painéis ou naves espaciais.</p>
+            </div>
+
+            <div class="part-card">
+              <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect x="12" y="16" width="24" height="22" rx="4" fill="#334155"/>
+                <text x="24" y="31" text-anchor="middle" font-size="11" font-weight="bold" fill="#ffffff">A</text>
+                <rect x="42" y="16" width="24" height="22" rx="4" fill="#334155"/>
+                <text x="54" y="31" text-anchor="middle" font-size="11" font-weight="bold" fill="#ffffff">Z</text>
+                <rect x="16" y="44" width="48" height="22" rx="4" fill="#15803d"/>
+                <circle cx="26" cy="55" r="3" fill="#fde047"/>
+                <circle cx="40" cy="55" r="3" fill="#fde047"/>
+                <circle cx="54" cy="55" r="3" fill="#fde047"/>
+              </svg>
+              <h4>Teclas e Placas-Mãe</h4>
+              <p>Perfeitos para virar mosaicos, porta-retratos, chaveiros ou a "armadura" de bonecos articulados.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="page-footer">
+          <span>Página 9 de 12</span>
+          <a href="#pg-3" class="back-top no-print" data-go="3">Voltar ao Sumário</a>
+        </div>
+      </section>
+
+      <!-- PÁGINA 10: CAPÍTULO 5 (PARTE 2 - RECEITA PRÁTICA) -->
+      <section id="pg-10" class="a4-page" data-page="10" aria-label="Página 10 - Capítulo 5 (Receita Prática)">
+        <div class="page-body">
+          <div class="running-header">
+            <span>Capítulo 5 • Oficina Criativa</span>
+            <span>Receita Prática</span>
+          </div>
+
+          <div class="chapter-tag">Capítulo 5 • Mão na Massa</div>
+          <h3 class="section-title" style="margin-top: 2px;">5.3. Receita Prática: "Barco a Jato" ou "Carrinho de Vento" com Cooler de PC</h3>
+
+          <div class="recipe-box">
+            <p style="margin-bottom: 6px;">
+              Construa um brinquedo que se movimenta de verdade sem solda e sem programação!
+            </p>
+
+            <strong style="color: var(--primary-dark);">Ingredientes (Materiais):</strong>
+            <ul style="margin-top: 4px; margin-bottom: 8px; font-size: 0.9rem;">
+              <li>1 <strong>cooler</strong> (ventoinha) retirado de um computador velho;</li>
+              <li>1 <strong>bateria de 9V</strong> (retangular) ou suporte com <strong>2 pilhas AA</strong>;</li>
+              <li>1 <strong>garrafa PET pequena</strong> (ou bandeja de isopor limpa / papelão firme para a base);</li>
+              <li>4 tampinhas de garrafa e 2 palitos de churrasco (para fazer o carrinho com rodas);</li>
+              <li>Fita isolante e cola quente.</li>
+            </ul>
+
+            <figure class="figure-box" style="background: #ffffff; margin: 8px 0;">
+              <svg viewBox="0 0 720 195" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Esquema ilustrativo da montagem do Carrinho de Vento e ligação dos fios na bateria">
+                <rect x="55" y="122" width="230" height="16" rx="4" fill="#d97706"/>
+                <circle cx="95" cy="147" r="18" fill="#0284c7" stroke="#0c4a6e" stroke-width="3"/>
+                <circle cx="95" cy="147" r="4.5" fill="#fef08a"/>
+                <circle cx="245" cy="147" r="18" fill="#0284c7" stroke="#0c4a6e" stroke-width="3"/>
+                <circle cx="245" cy="147" r="4.5" fill="#fef08a"/>
+                <rect x="65" y="54" width="38" height="68" rx="6" fill="#1e293b"/>
+                <rect x="72" y="64" width="8" height="48" fill="#34d399"/>
+                <path d="M56 74 H18" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+                <path d="M56 94 H12" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+                <path d="M295 130 H345" stroke="#1b7a4e" stroke-width="4" stroke-linecap="round"/>
+                <polygon points="345,123 358,130 345,137" fill="#1b7a4e"/>
+                <text x="325" y="115" text-anchor="middle" font-size="11" font-weight="bold" fill="#115234">Empuxo!</text>
+                <rect x="175" y="84" width="52" height="38" rx="5" fill="#334155"/>
+                <rect x="184" y="77" width="12" height="7" fill="#ef4444"/>
+                <rect x="206" y="77" width="12" height="7" fill="#94a3b8"/>
+                <text x="201" y="108" text-anchor="middle" font-size="11" font-weight="bold" fill="#ffffff">9V</text>
+                <path d="M103 70 C135 55, 165 62, 190 77" fill="none" stroke="#ef4444" stroke-width="3"/>
+                <path d="M103 90 C138 80, 175 68, 212 77" fill="none" stroke="#1e293b" stroke-width="3"/>
+
+                <rect x="395" y="22" width="295" height="146" rx="14" fill="#f0fdf4" stroke="#1b7a4e" stroke-width="2"/>
+                <text x="542" y="48" text-anchor="middle" font-size="14" font-weight="bold" fill="#115234">Ligação Simples (Sem Solda!)</text>
+                <circle cx="435" cy="86" r="13" fill="#ef4444"/>
+                <text x="435" y="91" text-anchor="middle" font-size="15" font-weight="bold" fill="#ffffff">+</text>
+                <text x="460" y="90" font-size="12.5" fill="#1b2a22">Fio Vermelho no polo Positivo (+)</text>
+
+                <circle cx="435" cy="130" r="13" fill="#1e293b"/>
+                <text x="435" y="135" text-anchor="middle" font-size="15" font-weight="bold" fill="#ffffff">-</text>
+                <text x="460" y="134" font-size="12.5" fill="#1b2a22">Fio Preto no polo Negativo (-)</text>
+              </svg>
+              <figcaption class="figure-caption">Esquema do Carrinho de Vento (use garrafa PET ou isopor na base para montar o Barco a Jato).</figcaption>
+            </figure>
+
+            <strong style="color: var(--primary-dark);">Modo de Preparo (Passo a Passo):</strong>
+            <ol class="steps-list">
+              <li class="step-item">
+                <span class="step-num">1</span>
+                <div><strong>Preparando a Base:</strong> Para o <strong>Barco a Jato</strong>, use a bandeja de isopor ou a garrafa PET cortada ao meio. Para o <strong>Carrinho de Vento</strong>, passe os palitos por baixo do papelão e encaixe as tampinhas como rodinhas.</div>
+              </li>
+              <li class="step-item">
+                <span class="step-num">2</span>
+                <div><strong>Instalando o Motor de Vento:</strong> Cole o <em>cooler</em> em pé na traseira da base com cola quente, garantindo que o lado que sopra o ar aponte para trás (empurrando o brinquedo para frente!).</div>
+              </li>
+              <li class="step-item">
+                <span class="step-num">3</span>
+                <div><strong>Ligando a Energia:</strong> Prenda com fita isolante o fio vermelho no polo positivo (<strong>+</strong>) da bateria/pilha e o fio preto no polo negativo (<strong>-</strong>).</div>
+              </li>
+              <li class="step-item">
+                <span class="step-num">4</span>
+                <div><strong>Hora de Brincar e Testar:</strong> Ao fechar o contato, a ventoinha gira e impulsiona o carrinho pelo chão ou o barco na água!</div>
+              </li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="page-footer">
+          <span>Página 10 de 12</span>
+          <a href="#pg-3" class="back-top no-print" data-go="3">Voltar ao Sumário</a>
+        </div>
+      </section>
+
+      <!-- PÁGINA 11: CAPÍTULO 5 (PARTE 3 - OUTRAS IDEIAS E SEGURANÇA) -->
+      <section id="pg-11" class="a4-page" data-page="11" aria-label="Página 11 - Capítulo 5 (Outras Ideias e Segurança)">
+        <div class="page-body">
+          <div class="running-header">
+            <span>Capítulo 5 • Oficina Criativa</span>
+            <span>Mais Ideias e Segurança</span>
+          </div>
+
+          <div class="chapter-tag">Capítulo 5 • Ideias Extras e Cuidados</div>
+          <h3 class="section-title" style="margin-top: 2px;">5.4. Outras Ideias Rápidas de Invenções Incríveis</h3>
+          <p>
+            Depois de montar o seu Barco a Jato ou Carrinho de Vento, aproveite as peças restantes do computador velho para criar novos objetos úteis ou decorativos:
+          </p>
+
+          <div class="compare-grid">
+            <div class="compare-box">
+              <h4>Robô Articulado de Sucata</h4>
+              <p>
+                Use teclas de teclado antigo, parafusos, molas, capacitores soltos e pedaços coloridos de placas colados em uma caixinha de papelão ou lata limpa para criar bonecos colecionáveis ou porta-lápis futuristas para a mesa de estudos.
+              </p>
+            </div>
+            <div class="compare-box">
+              <h4>Pião Giratório de CD</h4>
+              <p>
+                Reaproveite um CD ou DVD riscado que não serve mais, cole uma tampinha de garrafa PET no centro da face superior (para girar com os dedos) e encaixe uma bolinha de gude no furo inferior. O brilho do disco cria um efeito incrível!
+              </p>
+            </div>
+          </div>
+
+          <h3 class="section-title" style="margin-top: 20px;">5.5. Dicas de Segurança e Descarte Final</h3>
+          <div class="callout callout-warn">
+            <div class="callout-title">Regras Obrigatórias para a Oficina</div>
+            <ul>
+              <li><strong>Supervisão de um adulto:</strong> a desmontagem de gabinetes, o uso de chaves de fenda, tesouras, estiletes e pistola de cola quente deve ocorrer sempre com acompanhamento de um adulto ou educador.</li>
+              <li><strong>O que NÃO abrir:</strong> nunca abra a <strong>fonte de energia interna</strong> do computador (a caixa metálica onde entra o cabo da tomada, pois seus componentes podem guardar carga elétrica) nem quebre <strong>telas ou monitores antigos</strong>, que contêm vidro e elementos tóxicos.</li>
+              <li><strong>Descarte correto das sobras:</strong> tudo o que sobrar da desmontagem e não se transformar em brinquedo deve ser separado em uma caixa e levado a um ponto oficial de coleta de lixo eletrônico.</li>
+            </ul>
+          </div>
+
+          <div class="callout">
+            <div class="callout-title">Proposta para Educadores e Turmas</div>
+            Organize uma <strong>Feira de Invenções Sustentáveis</strong> na escola! Cada grupo pode apresentar seu brinquedo feito de sucata eletrônica explicando de qual parte do computador as peças vieram e por que não devem ir para o lixo comum.
+          </div>
+        </div>
+
+        <div class="page-footer">
+          <span>Página 11 de 12</span>
+          <a href="#pg-3" class="back-top no-print" data-go="3">Voltar ao Sumário</a>
+        </div>
+      </section>
+
+      <!-- PÁGINA 12: CONCLUSÃO E CONTRACAPA -->
+      <section id="pg-12" class="a4-page back-cover" data-page="12" aria-label="Página 12 - Conclusão e Contracapa">
+        <div class="page-body">
+          <div class="running-header" style="border-bottom-color: rgba(255,255,255,0.2); color: #a7f3d0;">
+            <span>Conclusão e Contracapa</span>
+            <span>Conexão Verde</span>
+          </div>
+
+          <div class="chapter-tag" style="background: rgba(255,255,255,0.16); color: #a7f3d0;">Conclusão</div>
+          <h2 class="chapter-title">O Futuro é Híbrido e Consciente</h2>
+
+          <p>
+            Chegamos ao fim deste e-book, mas a transformação continua nas suas escolhas diárias. A mensagem mais importante desta leitura é que <strong>não precisamos abrir mão da tecnologia</strong> para proteger o planeta — pelo contrário, ela nos conecta, educa e ajuda a monitorar e defender a própria natureza.
+          </p>
+          <p>
+            O segredo está em usar cada tela com <strong>propósito, equilíbrio e responsabilidade ambiental</strong>: repensar antes de trocar de aparelho, praticar a higiene digital, valorizar o tempo ao ar livre, dar nova vida à sucata eletrônica em oficinas criativas e encaminhar todo resíduo eletrônico para a logística reversa.
+          </p>
+
+          <div class="ref-card">
+            <h3 style="margin-bottom: 8px; font-size: 1.08rem;">Onde Descartar Lixo Eletrônico no Brasil</h3>
+            <p style="margin-bottom: 8px;">
+              Consulte os portais oficiais abaixo para localizar pontos de coleta gratuitos próximos à sua casa ou escola:
+            </p>
+            <ul style="margin-bottom: 0;">
+              <li>
+                <strong>Green Eletron:</strong> localizador nacional de pontos de entrega voluntária de eletroeletrônicos e pilhas —
+                <a href="https://greeneletron.org.br/localizador" target="_blank" rel="noopener noreferrer">greeneletron.org.br/localizador</a>
+              </li>
+              <li>
+                <strong>ABREE (Associação Brasileira de Reciclagem de Eletroeletrônicos e Eletrodomésticos):</strong> busca de pontos de recebimento por CEP —
+                <a href="https://abree.org.br/pontos-de-recebimento" target="_blank" rel="noopener noreferrer">abree.org.br/pontos-de-recebimento</a>
+              </li>
+            </ul>
+          </div>
+
+          <div class="ref-card">
+            <h3 style="margin-bottom: 8px; font-size: 1.08rem;">Referências e Leituras Complementares</h3>
+            <ul style="margin-bottom: 0;">
+              <li><strong>Política Nacional de Resíduos Sólidos (Lei nº 12.305/2010):</strong> diretrizes brasileiras de responsabilidade compartilhada e logística reversa.</li>
+              <li><strong>ONU / UNITAR — Global E-waste Monitor:</strong> dados mundiais sobre geração e reciclagem de lixo eletrônico.</li>
+              <li><strong>Ciência Cidadã e Monitoramento:</strong> <a href="https://www.inaturalist.org/" target="_blank" rel="noopener noreferrer">iNaturalist</a> e <a href="https://brasil.mapbiomas.org/" target="_blank" rel="noopener noreferrer">MapBiomas Brasil</a>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="page-footer" style="border-top-color: rgba(255,255,255,0.2); color: #cbe7dc;">
+          <span>Página 12 de 12 • Fim do E-book</span>
+          <a href="#pg-1" class="back-top no-print" data-go="1" style="color: #86efac;">Voltar à Capa &larr;</a>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <div class="bottom-hint no-print">
+    <span>Use o <strong>scroll do mouse</strong>, as <strong>setas do teclado</strong> ou os botões laterais para virar as páginas do livro</span>
+  </div>
+
+  <script>
+    (function () {
+      const stage = document.getElementById("bookStage");
+      const scaler = document.getElementById("bookScaler");
+      const pages = Array.from(document.querySelectorAll(".a4-page"));
+      const indicator = document.getElementById("pageIndicator");
+      const progressBar = document.getElementById("progressBar");
+      const prevBtn = document.getElementById("prevPageBtn");
+      const nextBtn = document.getElementById("nextPageBtn");
+      const sidePrevBtn = document.getElementById("sidePrevBtn");
+      const sideNextBtn = document.getElementById("sideNextBtn");
+
+      const totalPages = pages.length;
+      let currentPage = 1;
+      let isTurning = false;
+
+      function fitBookToViewport() {
+        if (!stage || !scaler) return;
+        if (window.innerWidth <= 680) {
+          scaler.style.transform = "none";
+          return;
+        }
+        const availW = stage.clientWidth - 124;
+        const availH = stage.clientHeight - 24;
+        const pageW = scaler.offsetWidth || 794;
+        const pageH = scaler.offsetHeight || 1123;
+        const scale = Math.max(0.45, Math.min(availW / pageW, availH / pageH, 1.08));
+        scaler.style.transform = "scale(" + scale.toFixed(4) + ")";
+      }
+
+      window.addEventListener("resize", fitBookToViewport);
+      fitBookToViewport();
+
+      function updateUI(pageNum) {
+        if (indicator) indicator.textContent = "Página " + pageNum + " / " + totalPages;
+        if (progressBar) progressBar.style.width = ((pageNum / totalPages) * 100).toFixed(1) + "%";
+        const atStart = pageNum <= 1;
+        const atEnd = pageNum >= totalPages;
+        if (prevBtn) prevBtn.disabled = atStart;
+        if (sidePrevBtn) sidePrevBtn.disabled = atStart;
+        if (nextBtn) nextBtn.disabled = atEnd;
+        if (sideNextBtn) sideNextBtn.disabled = atEnd;
+      }
+
+      function clearAnimClasses(el) {
+        el.classList.remove("is-exiting", "is-entering", "turn-next-out", "turn-next-in", "turn-prev-out", "turn-prev-in");
+      }
+
+      function turnToPage(targetPage, animate) {
+        if (animate === undefined) animate = true;
+        targetPage = Math.max(1, Math.min(totalPages, targetPage));
+        if (targetPage === currentPage || isTurning) return;
+
+        const outEl = pages[currentPage - 1];
+        const inEl = pages[targetPage - 1];
+        const forward = targetPage > currentPage;
+
+        currentPage = targetPage;
+        updateUI(currentPage);
+
+        try {
+          history.replaceState(null, "", "#pg-" + currentPage);
+        } catch (e) {}
+
+        if (!animate) {
+          pages.forEach((p) => {
+            clearAnimClasses(p);
+            p.classList.remove("is-active");
+          });
+          inEl.classList.add("is-active");
+          inEl.scrollTop = 0;
+          return;
+        }
+
+        isTurning = true;
+        pages.forEach((p) => {
+          if (p !== outEl && p !== inEl) {
+            clearAnimClasses(p);
+            p.classList.remove("is-active");
+          }
+        });
+
+        clearAnimClasses(outEl);
+        clearAnimClasses(inEl);
+        outEl.classList.remove("is-active");
+        outEl.classList.add("is-exiting");
+        inEl.classList.add("is-active", "is-entering");
+        inEl.scrollTop = 0;
+
+        if (forward) {
+          outEl.classList.add("turn-next-out");
+          inEl.classList.add("turn-next-in");
+        } else {
+          outEl.classList.add("turn-prev-out");
+          inEl.classList.add("turn-prev-in");
+        }
+
+        setTimeout(() => {
+          clearAnimClasses(outEl);
+          clearAnimClasses(inEl);
+          isTurning = false;
+        }, 460);
+      }
+
+      document.addEventListener("click", (e) => {
+        const link = e.target.closest("[data-go]");
+        if (!link) return;
+        e.preventDefault();
+        const pg = parseInt(link.getAttribute("data-go"), 10);
+        if (!isNaN(pg)) turnToPage(pg, true);
+      });
+
+      if (prevBtn) prevBtn.addEventListener("click", () => turnToPage(currentPage - 1, true));
+      if (nextBtn) nextBtn.addEventListener("click", () => turnToPage(currentPage + 1, true));
+      if (sidePrevBtn) sidePrevBtn.addEventListener("click", () => turnToPage(currentPage - 1, true));
+      if (sideNextBtn) sideNextBtn.addEventListener("click", () => turnToPage(currentPage + 1, true));
+
+      let wheelLock = false;
+      let wheelAcc = 0;
+      let wheelResetTimer = null;
+
+      window.addEventListener(
+        "wheel",
+        (e) => {
+          if (e.ctrlKey || e.metaKey) return;
+
+          if (window.innerWidth <= 680) {
+            const activeEl = pages[currentPage - 1];
+            if (activeEl) {
+              const atTop = activeEl.scrollTop <= 2;
+              const atBottom = activeEl.scrollTop + activeEl.clientHeight >= activeEl.scrollHeight - 2;
+              if ((e.deltaY > 0 && !atBottom) || (e.deltaY < 0 && !atTop)) {
+                return;
+              }
+            }
+          }
+
+          e.preventDefault();
+          if (wheelLock || isTurning) return;
+
+          wheelAcc += e.deltaY;
+          clearTimeout(wheelResetTimer);
+          wheelResetTimer = setTimeout(() => {
+            wheelAcc = 0;
+          }, 140);
+
+          if (Math.abs(wheelAcc) >= 22) {
+            const dir = wheelAcc > 0 ? 1 : -1;
+            wheelAcc = 0;
+            wheelLock = true;
+            turnToPage(currentPage + dir, true);
+            setTimeout(() => {
+              wheelLock = false;
+              wheelAcc = 0;
+            }, 520);
+          }
+        },
+        { passive: false }
+      );
+
+      window.addEventListener("keydown", (e) => {
+        if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+        if (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === "PageDown") {
+          e.preventDefault();
+          turnToPage(currentPage + 1, true);
+        } else if (e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp") {
+          e.preventDefault();
+          turnToPage(currentPage - 1, true);
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          turnToPage(1, true);
+        } else if (e.key === "End") {
+          e.preventDefault();
+          turnToPage(totalPages, true);
+        }
+      });
+
+      let touchStartX = 0;
+      let touchStartY = 0;
+      window.addEventListener("touchstart", (e) => {
+        if (e.touches.length !== 1) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+
+      window.addEventListener("touchend", (e) => {
+        if (e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+          if (dx < 0) turnToPage(currentPage + 1, true);
+          else turnToPage(currentPage - 1, true);
+        }
+      }, { passive: true });
+
+      function syncFromHash(animate) {
+        const hashMatch = window.location.hash.match(/^#pg-(\d+)$/);
+        if (hashMatch) {
+          const startPg = parseInt(hashMatch[1], 10);
+          if (startPg >= 1 && startPg <= totalPages) {
+            turnToPage(startPg, animate);
+            return true;
+          }
+        }
+        return false;
+      }
+
+      if (!syncFromHash(false)) {
+        updateUI(1);
+      }
+
+      window.addEventListener("hashchange", () => syncFromHash(true));
+    })();
+
+    (function () {
+      const storageKey = "conexao_verde_checklist_v1";
+      const list = document.getElementById("hygieneChecklist");
+      const statusEl = document.getElementById("checklistStatus");
+      if (!list || !statusEl) return;
+
+      const checkboxes = Array.from(list.querySelectorAll('input[type="checkbox"]'));
+      let saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
+      } catch (e) {
+        saved = {};
+      }
+
+      function refreshUI() {
+        let count = 0;
+        checkboxes.forEach((cb) => {
+          const label = cb.closest(".check-label");
+          if (cb.checked) {
+            count++;
+            label.classList.add("checked");
+          } else {
+            label.classList.remove("checked");
+          }
+        });
+        if (count === 0) {
+          statusEl.textContent = "0 de 5 hábitos marcados — comece pelo primeiro!";
+        } else if (count < checkboxes.length) {
+          statusEl.textContent = count + " de " + checkboxes.length + " hábitos marcados — continue assim!";
+        } else {
+          statusEl.textContent = "5 de 5 hábitos marcados! Você já pratica a Higiene Digital Sustentável!";
+        }
+      }
+
+      checkboxes.forEach((cb) => {
+        const id = cb.getAttribute("data-id");
+        if (saved[id]) cb.checked = true;
+        cb.addEventListener("change", () => {
+          saved[id] = cb.checked;
+          try {
+            localStorage.setItem(storageKey, JSON.stringify(saved));
+          } catch (e) {}
+          refreshUI();
+        });
+      });
+
+      refreshUI();
+    })();
+  </script>
+</body>
+</html>
