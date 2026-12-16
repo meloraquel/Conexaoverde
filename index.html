@@ -176,7 +176,7 @@
       position: relative;
       transform-origin: center center;
       transform-style: preserve-3d;
-      transition: transform 0.12s ease-out;
+      transition: zoom 0.12s ease-out;
     }
 
     /* Efeito de folhas empilhadas atrás do livro */
@@ -262,31 +262,6 @@
       }
     }
 
-    @keyframes pageTurnPrevOut {
-      0% {
-        transform: rotateY(0deg);
-        opacity: 1;
-        box-shadow: 0 18px 42px rgba(17, 46, 31, 0.22);
-      }
-      45% {
-        box-shadow: -24px 18px 38px rgba(17, 46, 31, 0.28);
-      }
-      100% {
-        transform: rotateY(165deg) translateX(8px);
-        opacity: 0.7;
-        box-shadow: -34px 18px 46px rgba(0, 0, 0, 0.24);
-      }
-    }
-
-    @keyframes pageTurnPrevIn {
-      0% {
-        opacity: 0.92;
-      }
-      100% {
-        opacity: 1;
-      }
-    }
-
     .turn-next-out {
       transform-origin: left center;
       animation: pageTurnNextOut 0.72s cubic-bezier(0.42, 0, 0.2, 1) forwards;
@@ -297,12 +272,14 @@
     }
 
     .turn-prev-out {
-      transform-origin: right center;
-      animation: pageTurnPrevOut 0.72s cubic-bezier(0.42, 0, 0.2, 1) forwards;
+      transform-origin: left center;
+      animation: pageTurnNextIn 0.72s ease-out reverse forwards;
     }
 
-    .turn-prev-in {
-      animation: pageTurnPrevIn 0.72s ease-out forwards;
+    .a4-page.is-entering.turn-prev-in {
+      z-index: 7;
+      transform-origin: left center;
+      animation: pageTurnNextOut 0.72s cubic-bezier(0.42, 0, 0.2, 1) reverse forwards;
     }
 
     /* Barra inferior discreta de instrução e atalho */
@@ -461,6 +438,21 @@
       border: 1px solid rgba(255, 255, 255, 0.2);
       padding: 6px 14px;
       border-radius: 999px;
+    }
+
+    .cover-authors {
+      max-width: 100%;
+      margin: 12px 0 0 auto;
+      padding: 0;
+      color: #d1fae5;
+      font-size: 0.74rem;
+      line-height: 1.4;
+      list-style: none;
+      text-align: right;
+    }
+
+    .cover-authors li + li {
+      margin-top: 2px;
     }
 
     /* Tipografia */
@@ -940,6 +932,7 @@
         width: auto;
         height: auto;
         transform: none !important;
+        zoom: 1 !important;
       }
       .book-scaler::before,
       .book-scaler::after {
@@ -1086,6 +1079,16 @@
             <span>Educadores e Público Geral</span>
             <span>Guia Prático + Oficina Criativa</span>
           </div>
+          
+          <br><br><br><br><br>
+
+          <ul class="cover-authors" aria-label="Autores do projeto do e-book">
+            <li>ADEMAR LIMA DE ALBUQUERQUE</li>
+            <li>ANTONIO MATHEUS MEDEIROS GOMES</li>
+            <li>DOUGLAS FELIPE DOS SANTOS</li>
+            <li>GERLANE DE OLIVEIRA MOURÃO SANTOS</li>
+            <li>RAQUEL MELO</li>
+          </ul>
         </div>
 
         <div class="page-footer" style="border-top-color: rgba(255,255,255,0.2); color: #cbe7dc;">
@@ -1120,7 +1123,7 @@
             <ul style="margin-bottom: 0;">
               <li><strong>Vire as páginas com o scroll do mouse:</strong> gire a rodinha do mouse para baixo ou para cima para avançar ou voltar entre as 12 páginas A4.</li>
               <li><strong>Navegue pelo Sumário Interativo:</strong> na próxima página, clique em qualquer capítulo para abrir diretamente na folha desejada.</li>
-              <li><strong>Participe dos desafios:</strong> marque o checklist de higiene digital no Capítulo 3 diretamente na tela (ou imprima em PDF para usar em sala de aula).</li>
+              <li><strong>Participe dos desafios:</strong> marque o checklist de higiene digital no Capítulo 3 diretamente na tela (ou imprima em PDF para fazer uma leitura física).</li>
               <li><strong>Construa na oficina:</strong> siga o passo a passo do Capítulo 5 com supervisão de um adulto ou professor para criar brinquedos com peças de computador antigo.</li>
             </ul>
           </div>
@@ -1928,8 +1931,8 @@
         }
         const availW = stage.clientWidth - 124;
         const availH = stage.clientHeight - 24;
-        const pageW = scaler.offsetWidth || 794;
-        const pageH = scaler.offsetHeight || 1123;
+        const pageW = 794;
+        const pageH = 1123;
         fitScale = Math.max(0.45, Math.min(availW / pageW, availH / pageH, 1));
         applyBookZoom();
       }
@@ -1937,18 +1940,14 @@
       function applyBookZoom() {
         if (!stage || !scaler) return;
         const isMobile = window.innerWidth <= 680;
-        if (isMobile && pageZoom === 1) {
-          scaler.style.transform = "none";
-          stage.style.overflow = "";
-          return;
-        }
         const scale = (isMobile ? 1 : fitScale) * pageZoom;
-        scaler.style.transform = "scale(" + scale.toFixed(4) + ")";
-        scaler.style.transformOrigin = pageZoom > 1 ? "top left" : "center center";
+        scaler.style.zoom = scale.toFixed(4);
+        scaler.style.transform = "none";
         stage.style.overflow = pageZoom > 1 ? "auto" : "";
       }
 
       window.addEventListener("resize", fitBookToViewport);
+      document.addEventListener("fullscreenchange", fitBookToViewport);
       fitBookToViewport();
 
       function updateUI(pageNum) {
